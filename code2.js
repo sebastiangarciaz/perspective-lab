@@ -98,7 +98,7 @@ if (!gdjs.__PerspLab) {
       ENDPOINT_TOKEN: 'pl-orSg8I0tB79-G5Sr5Lz5V1rX',   // must match CFG.TOKEN in Code.gs
       SEND_EVERY_TRIALS: 10,        // incremental upload: a chunk every 10 trials, plus phase and session ends
       SEND_RETRY_S: 10,             // retry interval for failed uploads (outbox kept in localStorage)
-      SCHEMA_VERSION: 'PL-4.2',
+      SCHEMA_VERSION: 'PL-4.3',
     };
 
     // Symmetric wall layouts (dx = offset from the vertical midline; cy = centre y; w,h)
@@ -561,6 +561,11 @@ if (!gdjs.__PerspLab) {
       const cw = rs.getGame().getGameResolutionWidth(), ch = rs.getGame().getGameResolutionHeight();
       S.midX = layer.getCameraX(); S.viewLeft = S.midX - cw / 2; S.viewRight = S.midX + cw / 2; S.viewTop = layer.getCameraY() - ch / 2; S.viewBottom = S.viewTop + ch;
       S.centerX = S.midX; S.centerY = S.viewTop + ch / 2;
+      // PL-4.3: the view width adapts to the window (adaptWidth). Keep the spawn markers at the same distance
+      // from the view edges as in the 1280-px design, hide them, and stretch the floor so it always fills the view.
+      { const designHalfW = 640, dL = S.viewLeft - (S.midX - designHalfW), dR = S.viewRight - (S.midX + designHalfW);
+        rs.getObjects('enemy_spawn_down').forEach((p) => { p.setX(p.getX() + (p.getX() < S.midX ? dL : dR)); p.hide(true); });
+        if (floor) { floor.setX(S.viewLeft - 80); floor.setY(S.viewTop - 80); floor.setWidth(cw + 160); floor.setHeight(ch + 160); } }
       clearStim(rs); rs.getObjects('Main_Ship_Auto_Cannon_Bullet').slice().forEach((b) => b.deleteFromScene(rs));
       const dino = obj(rs, 'Dino_Doux');
       dino.setWidth(CONFIG.DINO_SIZE_PX); dino.setHeight(CONFIG.DINO_SIZE_PX); z(dino, 'dino');
